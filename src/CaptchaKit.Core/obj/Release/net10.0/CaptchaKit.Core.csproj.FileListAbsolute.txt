@@ -1,0 +1,11 @@
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\bin\Release\net10.0\CaptchaKit.Core.deps.json
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\bin\Release\net10.0\CaptchaKit.Core.dll
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\bin\Release\net10.0\CaptchaKit.Core.pdb
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\obj\Release\net10.0\CaptchaKit.Core.GeneratedMSBuildEditorConfig.editorconfig
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\obj\Release\net10.0\CaptchaKit.Core.AssemblyInfoInputs.cache
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\obj\Release\net10.0\CaptchaKit.Core.AssemblyInfo.cs
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\obj\Release\net10.0\CaptchaKit.Core.csproj.CoreCompileInputs.cache
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\obj\Release\net10.0\CaptchaKit.Core.dll
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\obj\Release\net10.0\refint\CaptchaKit.Core.dll
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\obj\Release\net10.0\CaptchaKit.Core.pdb
+E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.Core\obj\Release\net10.0\ref\CaptchaKit.Core.dll
