@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <PackageId>CaptchaKit.AspNetCore</PackageId>
-    <Version>0.1.0-preview.2</Version>
+    <Version>0.1.0-preview.3</Version>
     <Authors>CaptchaKit Contributors</Authors>
     <Description>ASP.NET Core and distributed-cache integration for CaptchaKit.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

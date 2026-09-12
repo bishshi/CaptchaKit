@@ -3,6 +3,7 @@ namespace CaptchaKit;
 public enum CaptchaChallengeType
 {
     TextImage,
+    MathImage,
     Selection,
     OneClick
 }
