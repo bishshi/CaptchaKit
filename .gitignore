@@ -1,0 +1,18 @@
+# Build outputs
+**/bin/
+**/obj/
+publish/
+.codex-build/
+
+# NuGet packages and local package output
+artifacts/
+*.nupkg
+*.snupkg
+
+# IDE and local files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+TestResults/
