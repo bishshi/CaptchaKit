@@ -16,3 +16,6 @@ E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.AspNetCore\obj\Debug\net10.0\Captch
 E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.AspNetCore\obj\Debug\net10.0\refint\CaptchaKit.AspNetCore.dll
 E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.AspNetCore\obj\Debug\net10.0\CaptchaKit.AspNetCore.pdb
 E:\jiaowu\packages\CaptchaKit\src\CaptchaKit.AspNetCore\obj\Debug\net10.0\ref\CaptchaKit.AspNetCore.dll
+E:\jiaowu\.codex-build\captcha-types\Debug\net10.0\CaptchaKit.AspNetCore.deps.json
+E:\jiaowu\.codex-build\captcha-types\Debug\net10.0\CaptchaKit.AspNetCore.dll
+E:\jiaowu\.codex-build\captcha-types\Debug\net10.0\CaptchaKit.AspNetCore.pdb

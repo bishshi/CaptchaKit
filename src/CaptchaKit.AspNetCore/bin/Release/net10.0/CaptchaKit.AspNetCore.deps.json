@@ -6,9 +6,9 @@
   "compilationOptions": {},
   "targets": {
     ".NETCoreApp,Version=v10.0": {
-      "CaptchaKit.AspNetCore/0.1.0-preview.1": {
+      "CaptchaKit.AspNetCore/0.1.0-preview.2": {
         "dependencies": {
-          "CaptchaKit.Core": "0.1.0-preview.1",
+          "CaptchaKit.Core": "0.1.0-preview.2",
           "SkiaSharp": "4.151.1"
         },
         "runtime": {
@@ -70,7 +70,7 @@
           }
         }
       },
-      "CaptchaKit.Core/0.1.0-preview.1": {
+      "CaptchaKit.Core/0.1.0-preview.2": {
         "runtime": {
           "CaptchaKit.Core.dll": {
             "assemblyVersion": "0.1.0.0",
@@ -81,7 +81,7 @@
     }
   },
   "libraries": {
-    "CaptchaKit.AspNetCore/0.1.0-preview.1": {
+    "CaptchaKit.AspNetCore/0.1.0-preview.2": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
@@ -107,7 +107,7 @@
       "path": "skiasharp.nativeassets.win32/4.151.1",
       "hashPath": "skiasharp.nativeassets.win32.4.151.1.nupkg.sha512"
     },
-    "CaptchaKit.Core/0.1.0-preview.1": {
+    "CaptchaKit.Core/0.1.0-preview.2": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

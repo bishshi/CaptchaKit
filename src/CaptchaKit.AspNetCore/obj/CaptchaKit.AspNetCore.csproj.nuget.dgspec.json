@@ -5,7 +5,7 @@
   },
   "projects": {
     "E:\\jiaowu\\packages\\CaptchaKit\\src\\CaptchaKit.AspNetCore\\CaptchaKit.AspNetCore.csproj": {
-      "version": "0.1.0-preview.1",
+      "version": "0.1.0-preview.2",
       "restore": {
         "projectUniqueName": "E:\\jiaowu\\packages\\CaptchaKit\\src\\CaptchaKit.AspNetCore\\CaptchaKit.AspNetCore.csproj",
         "projectName": "CaptchaKit.AspNetCore",
@@ -499,7 +499,7 @@
       }
     },
     "E:\\jiaowu\\packages\\CaptchaKit\\src\\CaptchaKit.Core\\CaptchaKit.Core.csproj": {
-      "version": "0.1.0-preview.1",
+      "version": "0.1.0-preview.2",
       "restore": {
         "projectUniqueName": "E:\\jiaowu\\packages\\CaptchaKit\\src\\CaptchaKit.Core\\CaptchaKit.Core.csproj",
         "projectName": "CaptchaKit.Core",

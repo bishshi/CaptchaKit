@@ -1,10 +1,22 @@
 namespace CaptchaKit;
 
+public enum CaptchaChallengeType
+{
+    TextImage,
+    Selection,
+    OneClick
+}
+
+public sealed record CaptchaChoice(string Id, string Label);
+
 public sealed record CaptchaChallenge(
     string Id,
-    string ContentType,
-    byte[] ImageBytes,
-    DateTimeOffset ExpiresAt);
+    CaptchaChallengeType Type,
+    DateTimeOffset ExpiresAt,
+    string? Prompt = null,
+    IReadOnlyList<CaptchaChoice>? Choices = null,
+    string? ContentType = null,
+    byte[]? ImageBytes = null);
 
 public sealed record CaptchaGenerationRequest(
     string Id,
@@ -14,6 +26,9 @@ public sealed record CaptchaGenerationRequest(
 public sealed record GeneratedCaptcha(
     CaptchaChallenge Challenge,
     string Answer);
+
+/// <summary>Opaque, client-generated browser evidence for binding a challenge to its requester.</summary>
+public sealed record CaptchaRequestContext(string? BrowserProof = null);
 
 public interface ICaptchaGenerator
 {

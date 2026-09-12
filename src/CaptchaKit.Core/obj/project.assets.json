@@ -12,7 +12,7 @@
     "D:\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
-    "version": "0.1.0-preview.1",
+    "version": "0.1.0-preview.2",
     "restore": {
       "projectUniqueName": "E:\\jiaowu\\packages\\CaptchaKit\\src\\CaptchaKit.Core\\CaptchaKit.Core.csproj",
       "projectName": "CaptchaKit.Core",

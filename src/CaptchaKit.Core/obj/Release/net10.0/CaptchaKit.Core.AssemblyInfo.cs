@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyDescriptionAttribute("Provider-neutral, server-validated CAPTCHA challenge contracts.")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.1.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0-preview.1+149eb66890ce8ac96fae9a9b7e7f6c09bb0d0269")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.1.0-preview.2+0631f17bf5ed33b67f1af0648d13aedcff701607")]
 [assembly: System.Reflection.AssemblyProductAttribute("CaptchaKit.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CaptchaKit.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.1.0.0")]
