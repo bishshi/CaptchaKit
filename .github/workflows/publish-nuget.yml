@@ -1,0 +1,40 @@
+name: Publish NuGet packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Test
+        run: dotnet test tests/CaptchaKit.Tests/CaptchaKit.Tests.csproj --configuration Release --nologo
+      - name: Pack Core
+        run: dotnet pack src/CaptchaKit.Core/CaptchaKit.Core.csproj --configuration Release --output artifacts --nologo
+      - name: Pack ASP.NET Core
+        run: dotnet pack src/CaptchaKit.AspNetCore/CaptchaKit.AspNetCore.csproj --configuration Release --output artifacts --nologo
+      - name: Authenticate with NuGet.org
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+      - name: Publish Core
+        run: dotnet nuget push artifacts/CaptchaKit.Core.*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+      - name: Publish ASP.NET Core
+        run: dotnet nuget push artifacts/CaptchaKit.AspNetCore.*.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}

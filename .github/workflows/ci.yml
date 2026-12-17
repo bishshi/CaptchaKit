@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-pack:
+    name: Build, test and pack (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Restore
+        run: dotnet restore tests/CaptchaKit.Tests/CaptchaKit.Tests.csproj
+      - name: Build
+        run: dotnet build tests/CaptchaKit.Tests/CaptchaKit.Tests.csproj --configuration Release --no-restore --nologo
+      - name: Test
+        run: dotnet test tests/CaptchaKit.Tests/CaptchaKit.Tests.csproj --configuration Release --no-build --no-restore --nologo
+      - name: Pack Core
+        run: dotnet pack src/CaptchaKit.Core/CaptchaKit.Core.csproj --configuration Release --no-build --output artifacts --nologo
+      - name: Pack ASP.NET Core
+        run: dotnet pack src/CaptchaKit.AspNetCore/CaptchaKit.AspNetCore.csproj --configuration Release --no-build --output artifacts --nologo

@@ -47,3 +47,11 @@ Default prompts are Chinese. For localized applications, map `challenge.Type` to
 `RequireBrowserProof` binds creation and verification to the same opaque client value supplied through `CaptchaRequestContext`. It is not proof that the client is a human, and it must not be treated as authentication. CAPTCHA alone does not defeat determined automation: apply rate limits, account protection and appropriate risk controls.
 
 For Linux deployment, install the appropriate SkiaSharp native assets and verify image generation on the target architecture and container image.
+
+## Publishing
+
+The manually triggered GitHub Actions workflow `.github/workflows/publish-nuget.yml` tests and packs both projects, then uses NuGet.org trusted publishing to push Core followed by AspNetCore. Configure a NuGet trusted publishing policy for the GitHub repository and workflow file `publish-nuget.yml`, allowing new versions of both package IDs. Set the GitHub Actions secret `NUGET_USER` to the NuGet.org username that owns the packages (not its email address). No long-lived API key is required. In GitHub Actions, select the intended commit's branch and run **Publish NuGet packages** after reviewing the release version and validating the deployment environments. The workflow skips package versions that already exist, allowing a failed second push to be retried; existing versions are not replaced.
+
+## Continuous integration
+
+The CI workflow runs on pushes and pull requests on Windows and Linux. It builds and tests both supported target frameworks and checks that both NuGet packages can be packed. It does not publish packages or replace Redis and Linux image-generation integration testing.
