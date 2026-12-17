@@ -1,7 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using CaptchaKit;
-using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
 
@@ -13,6 +14,7 @@ public sealed class CaptchaKitOptions
     public TimeSpan Lifetime { get; set; } = TimeSpan.FromMinutes(2);
     public string CacheKeyPrefix { get; set; } = "captchakit:";
     public bool RequireBrowserProof { get; set; }
+    public Func<CaptchaChallengeType, string?>? PromptProvider { get; set; }
     public bool EnableMathChallenge { get; set; } = true;
     public bool EnableSelectionChallenge { get; set; } = true;
 }
@@ -38,16 +40,19 @@ public sealed class CaptchaKitService(
         if (!string.Equals(generated.Challenge.Id, id, StringComparison.Ordinal))
             throw new InvalidOperationException("The captcha generator must preserve the requested challenge ID.");
         await store.StoreAsync(id, Hash(id, Normalize(generated.Answer), BrowserBinding(context)), expiresAt, cancellationToken);
-        return generated.Challenge;
+        return options.PromptProvider is null
+            ? generated.Challenge
+            : generated.Challenge with { Prompt = options.PromptProvider(generated.Challenge.Type) };
     }
 
     public async Task<bool> VerifyAsync(string id, string answer, CaptchaRequestContext? context = null, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(answer) ||
-            (options.RequireBrowserProof && !HasBrowserProof(context)))
+        if (string.IsNullOrWhiteSpace(id))
             return false;
         var expected = await store.TakeAsync(id, cancellationToken);
-        return expected is not null && FixedEquals(expected, Hash(id, Normalize(answer), BrowserBinding(context)));
+        return expected is not null && !string.IsNullOrWhiteSpace(answer) &&
+            (!options.RequireBrowserProof || HasBrowserProof(context)) &&
+            FixedEquals(expected, Hash(id, Normalize(answer), BrowserBinding(context)));
     }
 
     private static string Normalize(string value) => value.Trim().ToUpperInvariant();
@@ -61,25 +66,31 @@ public sealed class CaptchaKitService(
         CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(left), Encoding.UTF8.GetBytes(right));
 }
 
-public sealed class DistributedCaptchaChallengeStore(
-    IDistributedCache cache,
-    CaptchaKitOptions options) : ICaptchaChallengeStore
+/// <summary>Single-process store. Use an atomic shared store for multiple application instances.</summary>
+public sealed class MemoryCaptchaChallengeStore : ICaptchaChallengeStore, IDisposable
 {
-    public Task StoreAsync(string id, string verificationValue, DateTimeOffset expiresAt, CancellationToken cancellationToken = default) =>
-        cache.SetStringAsync(Key(id), verificationValue, new DistributedCacheEntryOptions
-        {
-            AbsoluteExpiration = expiresAt
-        }, cancellationToken);
+    private readonly MemoryCache _cache = new(new MemoryCacheOptions());
+    private readonly object _gate = new();
 
-    public async Task<string?> TakeAsync(string id, CancellationToken cancellationToken = default)
+    public Task StoreAsync(string id, string verificationValue, DateTimeOffset expiresAt, CancellationToken cancellationToken = default)
     {
-        var key = Key(id);
-        var answer = await cache.GetStringAsync(key, cancellationToken);
-        await cache.RemoveAsync(key, cancellationToken);
-        return answer;
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate) _cache.Set(id, verificationValue, expiresAt);
+        return Task.CompletedTask;
     }
 
-    private string Key(string id) => options.CacheKeyPrefix + id;
+    public Task<string?> TakeAsync(string id, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        lock (_gate)
+        {
+            var value = _cache.Get<string>(id);
+            _cache.Remove(id);
+            return Task.FromResult(value);
+        }
+    }
+
+    public void Dispose() => _cache.Dispose();
 }
 
 public sealed class RandomCaptchaGenerator(CaptchaKitOptions options) : ICaptchaGenerator
@@ -256,8 +267,8 @@ public static class CaptchaKitServiceCollectionExtensions
             options.Lifetime > TimeSpan.FromMinutes(10))
             throw new ArgumentOutOfRangeException(nameof(configure), "Code length must be 4–8 and lifetime must be 30 seconds–10 minutes.");
         services.AddSingleton(options);
-        services.AddSingleton<ICaptchaGenerator, RandomCaptchaGenerator>();
-        services.AddSingleton<ICaptchaChallengeStore, DistributedCaptchaChallengeStore>();
+        services.TryAddSingleton<ICaptchaGenerator, RandomCaptchaGenerator>();
+        services.TryAddSingleton<ICaptchaChallengeStore, MemoryCaptchaChallengeStore>();
         services.AddSingleton<ICaptchaKitService, CaptchaKitService>();
         return services;
     }

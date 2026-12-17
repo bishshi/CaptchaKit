@@ -1,13 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <PackageId>CaptchaKit.AspNetCore</PackageId>
-    <Version>0.1.0-preview.3</Version>
+    <Version>1.0.0</Version>
     <Authors>CaptchaKit Contributors</Authors>
-    <Description>ASP.NET Core and distributed-cache integration for CaptchaKit.</Description>
+    <RepositoryUrl>https://git.biss.click/biss/CaptchaKit</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://git.biss.click/biss/CaptchaKit</PackageProjectUrl>
+    <Description>ASP.NET Core CAPTCHA challenges with in-memory and Redis stores.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageTags>captcha;security;bot-protection;aspnetcore</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -15,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CaptchaKit.Core\CaptchaKit.Core.csproj" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="StackExchange.Redis" Version="3.5.0" />
     <PackageReference Include="SkiaSharp" Version="4.158.0" />
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />

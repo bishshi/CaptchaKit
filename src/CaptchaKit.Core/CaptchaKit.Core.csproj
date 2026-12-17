@@ -1,12 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0</TargetFramework>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
     <PackageId>CaptchaKit.Core</PackageId>
-    <Version>0.1.0-preview.3</Version>
+    <Version>1.0.0</Version>
     <Authors>CaptchaKit Contributors</Authors>
+    <RepositoryUrl>https://git.biss.click/biss/CaptchaKit</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://git.biss.click/biss/CaptchaKit</PackageProjectUrl>
     <Description>Provider-neutral, server-validated CAPTCHA challenge contracts.</Description>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageTags>captcha;security;bot-protection;aspnetcore</PackageTags>

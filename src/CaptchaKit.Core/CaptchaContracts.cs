@@ -40,5 +40,6 @@ public interface ICaptchaChallengeStore
 {
     /// <summary>Stores an opaque verification value rather than the human-readable answer.</summary>
     Task StoreAsync(string id, string verificationValue, DateTimeOffset expiresAt, CancellationToken cancellationToken = default);
+    /// <summary>Atomically retrieves and consumes a challenge, including across instances sharing the store.</summary>
     Task<string?> TakeAsync(string id, CancellationToken cancellationToken = default);
 }

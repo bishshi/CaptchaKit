@@ -1,44 +1,49 @@
 # CaptchaKit
 
-CaptchaKit is an ASP.NET Core CAPTCHA foundation with server-side, one-time validation and pluggable generators and storage.
+CaptchaKit provides server-side CAPTCHA challenges for ASP.NET Core. `CaptchaKit.Core` contains contracts; `CaptchaKit.AspNetCore` includes text, arithmetic and selection images. Supported targets are .NET 10 and .NET 11.
 
-`CaptchaKit.Core` has provider-neutral contracts. `CaptchaKit.AspNetCore` supplies randomized distorted-text, image-math, and image-target-selection challenges with `IDistributedCache` storage.
-
-The package does not claim that image CAPTCHA alone defeats determined automation. Deploy it with rate limits, account lockout, and appropriate risk controls.
-
-## Quick start
-
-Install both packages at the same version:
-
-```text
-dotnet add package CaptchaKit.AspNetCore --prerelease
+```sh
+dotnet add package CaptchaKit.AspNetCore --version 1.0.0
 ```
 
-Configure a distributed cache (Redis is recommended for more than one application instance), then add the service:
+## Setup
 
 ```csharp
-builder.Services.AddStackExchangeRedisCache(options =>
-    options.Configuration = builder.Configuration.GetConnectionString("Redis"));
+using CaptchaKit.AspNetCore;
+
 builder.Services.AddCaptchaKit(options =>
 {
-    options.CodeLength = 5;
-    options.Lifetime = TimeSpan.FromMinutes(2);
+    options.CodeLength = 5; // 4–8
+    options.Lifetime = TimeSpan.FromMinutes(2); // 30 seconds–10 minutes
     options.CacheKeyPrefix = "myapp:captcha:";
 });
 ```
 
-An endpoint can obtain a challenge and return its type, prompt, choices, and optional image in the format used by its UI:
+By default the challenge store is in memory, is atomic within one process, and is lost on restart. For multiple instances configure a shared Redis server after `AddCaptchaKit`:
 
 ```csharp
-var challenge = await captcha.CreateAsync(cancellationToken);
-var imageData = $"data:{challenge.ContentType};base64,{Convert.ToBase64String(challenge.ImageBytes)}";
+builder.Services.AddCaptchaKitRedisStore(builder.Configuration.GetConnectionString("Redis")!);
 ```
 
-Before completing the protected action, validate it once:
+Use a unique prefix per application. The Redis store uses an atomic read-and-delete script; the Redis account must permit GET, DEL, SET and script execution. Connection failures propagate to the caller. A cancellation after a command has been sent does not guarantee Redis did not execute it.
+
+## Create and verify
 
 ```csharp
-if (!await captcha.VerifyAsync(request.CaptchaId, request.CaptchaCode, cancellationToken))
-    return Results.Unauthorized();
+var challenge = await captcha.CreateAsync(cancellationToken: cancellationToken);
+string? imageData = challenge.ImageBytes is not null && challenge.ContentType is not null
+    ? $"data:{challenge.ContentType};base64,{Convert.ToBase64String(challenge.ImageBytes)}"
+    : null;
+// Return the challenge ID, type, prompt, choices and imageData as needed by the UI.
+
+var valid = await captcha.VerifyAsync(request.CaptchaId, request.CaptchaCode,
+    cancellationToken: cancellationToken);
 ```
 
-`VerifyAsync` consumes the challenge on every attempt. Applications can replace `ICaptchaGenerator` or `ICaptchaChallengeStore` to use another challenge type or persistence backend.
+An attempt with a nonempty challenge ID consumes the challenge, including an incorrect or empty answer. Store implementations must atomically consume an entry across all instances. Register a custom `ICaptchaChallengeStore` after `AddCaptchaKit` or before it; `ICaptchaGenerator` can also be replaced. Never return `GeneratedCaptcha.Answer` to the client.
+
+Default prompts are Chinese. For localized applications, map `challenge.Type` to resources in the request's culture in the host. Alternatively `PromptProvider` can provide prompts when the application can resolve the current culture safely. Custom generators can provide their own prompt and optional image.
+
+`RequireBrowserProof` binds creation and verification to the same opaque client value supplied through `CaptchaRequestContext`. It is not proof that the client is a human, and it must not be treated as authentication. CAPTCHA alone does not defeat determined automation: apply rate limits, account protection and appropriate risk controls.
+
+For Linux deployment, install the appropriate SkiaSharp native assets and verify image generation on the target architecture and container image.
