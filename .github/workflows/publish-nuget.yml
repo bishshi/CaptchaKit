@@ -1,6 +1,9 @@
 name: Publish NuGet packages
 
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
 
 permissions:
@@ -19,6 +22,24 @@ jobs:
           dotnet-version: |
             10.0.x
             11.0.x
+      - name: Validate release tag
+        if: github.event_name == 'push'
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Release tags must use vMAJOR.MINOR.PATCH, optionally followed by a prerelease suffix."
+            exit 1
+          fi
+          version="${RELEASE_TAG#v}"
+          for project in src/CaptchaKit.Core/CaptchaKit.Core.csproj src/CaptchaKit.AspNetCore/CaptchaKit.AspNetCore.csproj; do
+            package_version=$(dotnet msbuild "$project" -getProperty:PackageVersion -p:TargetFramework=net10.0 -nologo)
+            if [[ "$package_version" != "$version" ]]; then
+              echo "$project has package version $package_version, which does not match $RELEASE_TAG."
+              exit 1
+            fi
+          done
       - name: Test
         run: dotnet test tests/CaptchaKit.Tests/CaptchaKit.Tests.csproj --configuration Release --nologo
       - name: Pack Core
